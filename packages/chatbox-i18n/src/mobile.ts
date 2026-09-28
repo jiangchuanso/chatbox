@@ -3,6 +3,7 @@ import en from './locales/en/translation.json'
 import zhHans from './locales/zh-Hans/translation.json'
 import mobileEn from './mobile-locales/en/translation.json'
 import mobileZhHans from './mobile-locales/zh-Hans/translation.json'
+import { forkTranslations } from './fork-translations'
 
 export const mobileSupportedLanguages = ['en', 'zh-Hans'] as const
 export type MobileI18nLanguage = (typeof mobileSupportedLanguages)[number]
@@ -24,6 +25,8 @@ export const mobileTranslationOverlays = {
 } as const
 
 export const mobileTranslationResources = {
-  en: { translation: { ...en, ...mobileTranslationOverlays.en } },
-  'zh-Hans': { translation: { ...zhHans, ...mobileTranslationOverlays['zh-Hans'] } },
+  en: { translation: { ...en, ...forkTranslations.en, ...mobileTranslationOverlays.en } },
+  'zh-Hans': {
+    translation: { ...zhHans, ...forkTranslations['zh-Hans'], ...mobileTranslationOverlays['zh-Hans'] },
+  },
 } as const

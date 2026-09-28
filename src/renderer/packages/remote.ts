@@ -50,6 +50,19 @@ import type {
   Settings,
 } from '../../shared/types'
 import { getOS } from './navigator'
+import { isChatboxCloudDisabled } from '../../shared/request/chatboxai_pool'
+
+/**
+ * Chatbox-cloud `ofetch` wrapper. Every Chatbox API call in this module targets
+ * `api.chatboxai.app` / `chatboxai.app`. When offline mode is on, fail fast so an
+ * intranet (no public internet) deployment doesn't hang on TCP timeouts × retry.
+ */
+const chatboxFetch = ((...args: Parameters<typeof ofetch>) => {
+  if (isChatboxCloudDisabled()) {
+    throw new Error('Chatbox cloud is disabled (offline mode)')
+  }
+  return ofetch(...args)
+}) as typeof ofetch
 
 const log = getLogger('remote-api')
 
@@ -158,8 +171,8 @@ export async function checkNeedUpdate(version: string, os: string, config: Confi
   type Response = {
     need_update?: boolean
   }
-  // const res = await ofetch<Response>(`${RELEASE_ORIGIN}/chatbox_need_update/${version}`, {
-  const res = await ofetch<Response>(`${getAPIOrigin()}/chatbox_need_update/${version}`, {
+  // const res = await chatboxFetch<Response>(`${RELEASE_ORIGIN}/chatbox_need_update/${version}`, {
+  const res = await chatboxFetch<Response>(`${getAPIOrigin()}/chatbox_need_update/${version}`, {
     method: 'POST',
     retry: 3,
     body: {
@@ -175,8 +188,8 @@ export async function checkNeedUpdate(version: string, os: string, config: Confi
 //     type Response = {
 //         data: null | SponsorAd
 //     }
-//     // const res = await ofetch<Response>(`${RELEASE_ORIGIN}/sponsor_ad`, {
-//     const res = await ofetch<Response>(`${API_ORIGIN}/sponsor_ad`, {
+//     // const res = await chatboxFetch<Response>(`${RELEASE_ORIGIN}/sponsor_ad`, {
+//     const res = await chatboxFetch<Response>(`${API_ORIGIN}/sponsor_ad`, {
 //         retry: 3,
 //     })
 //     return res['data'] || null
@@ -186,8 +199,8 @@ export async function checkNeedUpdate(version: string, os: string, config: Confi
 //     type Response = {
 //         data: SponsorAboutBanner[]
 //     }
-//     // const res = await ofetch<Response>(`${RELEASE_ORIGIN}/sponsor_about_banner`, {
-//     const res = await ofetch<Response>(`${API_ORIGIN}/sponsor_ad`, {
+//     // const res = await chatboxFetch<Response>(`${RELEASE_ORIGIN}/sponsor_about_banner`, {
+//     const res = await chatboxFetch<Response>(`${API_ORIGIN}/sponsor_ad`, {
 //         retry: 3,
 //     })
 //     return res['data'] || []
@@ -197,7 +210,7 @@ export async function listCopilotTags(lang: string) {
   type Response = {
     data: string[]
   }
-  const res = await ofetch<Response>(`${getAPIOrigin()}/api/system_copilots/tags/${lang}`, {
+  const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/system_copilots/tags/${lang}`, {
     method: 'GET',
     retry: 3,
   })
@@ -217,7 +230,7 @@ export async function listCopilotsByCursor(
     data: CopilotDetail[]
     next_cursor: string | null
   }
-  const res = await ofetch<Response>(`${getAPIOrigin()}/api/system_copilots/list`, {
+  const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/system_copilots/list`, {
     method: 'POST',
     retry: 3,
     body: { lang, ...filters },
@@ -229,7 +242,7 @@ export async function recordCopilotUsage(params: {
   id: string
   action: 'create_session' | 'create_thread' | 'create_message' | 'use_copilot'
 }) {
-  await ofetch(`${getAPIOrigin()}/api/system_copilots/record_usage`, {
+  await chatboxFetch(`${getAPIOrigin()}/api/system_copilots/record_usage`, {
     method: 'POST',
     body: {
       ...params,
@@ -242,7 +255,7 @@ export async function getRemoteConfig(config: keyof RemoteConfig) {
   type Response = {
     data: Pick<RemoteConfig, typeof config>
   }
-  const res = await ofetch<Response>(`${getAPIOrigin()}/api/remote_config/${config}`, {
+  const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/remote_config/${config}`, {
     retry: 3,
     headers: await getChatboxHeaders(),
   })
@@ -280,7 +293,7 @@ export async function getSessionRagConfig(params?: { licenseKey?: string }) {
 
   const promise = (async () => {
     const headers = await getChatboxHeaders()
-    const res = await ofetch<Response>(`${getAPIOrigin()}/api/session_rag/config`, {
+    const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/session_rag/config`, {
       retry: 3,
       headers: {
         ...(params?.licenseKey ? { Authorization: `Bearer ${params.licenseKey}` } : {}),
@@ -344,7 +357,7 @@ const ClientNotificationResponseSchema = z.object({
 export type ClientNotification = z.infer<typeof ClientNotificationSchema>
 
 export async function getNextClientNotification(params: { locale: string; displayed_batch_ids: string[] }) {
-  const response = await ofetch<unknown>(`${getAPIOrigin()}/api/client_notifications/next`, {
+  const response = await chatboxFetch<unknown>(`${getAPIOrigin()}/api/client_notifications/next`, {
     method: 'POST',
     retry: 0,
     body: params,
@@ -357,7 +370,7 @@ export async function getDialogConfig(params: { uuid: string; language: string; 
   type Response = {
     data: null | DialogConfig
   }
-  const res = await ofetch<Response>(`${getAPIOrigin()}/api/dialog_config`, {
+  const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/dialog_config`, {
     method: 'POST',
     retry: 3,
     body: params,
@@ -370,7 +383,7 @@ export async function getLicenseDetail(params: { licenseKey: string }) {
   type Response = {
     data: ChatboxAILicenseDetail | null
   }
-  const res = await ofetch<Response>(`${getAPIOrigin()}/api/license/detail`, {
+  const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/license/detail`, {
     retry: 3,
     headers: {
       Authorization: params.licenseKey,
@@ -415,7 +428,7 @@ async function fetchLicenseDetail(
   // 用于捕获错误响应体
   let capturedError: LicenseDetailError | undefined
   try {
-    const res = await ofetch<Response>(`${getAPIOrigin()}/api/license/detail/${endpoint}`, {
+    const res = await chatboxFetch<Response>(`${getAPIOrigin()}/api/license/detail/${endpoint}`, {
       signal,
       retry: 5,
       headers: {

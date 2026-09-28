@@ -1,4 +1,5 @@
 import { resolveChatboxAPIOrigin } from '../request/chatbox-api-origin'
+import { isChatboxCloudDisabled } from '../request/chatboxai_pool'
 import type { AbortSignalLike } from '../types/adapters'
 import { ModelProviderEnum } from '../types/provider'
 
@@ -382,6 +383,10 @@ async function searchNativeChatbox(
   options: NativeWebSearchOptions
 ): Promise<NativeWebSearchResultItem[]> {
   const fetchFn = options.fetchFn ?? fetch
+  // Offline mode: the Chatbox build-in search backend is unreachable on an intranet.
+  if (isChatboxCloudDisabled()) {
+    throw new Error('Chatbox cloud is disabled (offline mode)')
+  }
   const origin = resolveChatboxAPIOrigin(options.chatboxApiOrigin)
 
   const response = await fetchFn(`${origin}/api/tool/web-search`, {

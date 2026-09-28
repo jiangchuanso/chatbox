@@ -13,24 +13,27 @@ import sv from './locales/sv/translation.json'
 import tr from './locales/tr/translation.json'
 import zhHans from './locales/zh-Hans/translation.json'
 import zhHant from './locales/zh-Hant/translation.json'
+import { forkTranslations } from './fork-translations'
 
-export type TranslationKey = keyof typeof en
+const enTranslation = { ...en, ...forkTranslations.en }
+
+export type TranslationKey = keyof typeof enTranslation
 export { type I18nLanguage, languageNameMap, languages, supportedLanguages } from './languages'
 
 export const translationResources = {
-  en: { translation: en },
-  'zh-Hans': { translation: zhHans },
-  'zh-Hant': { translation: zhHant },
-  ja: { translation: ja },
-  ko: { translation: ko },
-  ru: { translation: ru },
-  de: { translation: de },
-  fr: { translation: fr },
-  'pt-PT': { translation: ptPT },
-  es: { translation: es },
-  ar: { translation: ar },
-  'it-IT': { translation: itIT },
-  sv: { translation: sv },
-  'nb-NO': { translation: nbNO },
-  tr: { translation: tr },
+  en: { translation: enTranslation },
+  'zh-Hans': { translation: { ...zhHans, ...forkTranslations['zh-Hans'] } },
+  'zh-Hant': { translation: { ...zhHant, ...forkTranslations['zh-Hant'] } },
+  ja: { translation: { ...ja, ...forkTranslations.ja } },
+  ko: { translation: { ...ko, ...forkTranslations.ko } },
+  ru: { translation: { ...ru, ...forkTranslations.ru } },
+  de: { translation: { ...de, ...forkTranslations.de } },
+  fr: { translation: { ...fr, ...forkTranslations.fr } },
+  'pt-PT': { translation: { ...ptPT, ...forkTranslations['pt-PT'] } },
+  es: { translation: { ...es, ...forkTranslations.es } },
+  ar: { translation: { ...ar, ...forkTranslations.ar } },
+  'it-IT': { translation: { ...itIT, ...forkTranslations['it-IT'] } },
+  sv: { translation: { ...sv, ...forkTranslations.sv } },
+  'nb-NO': { translation: { ...nbNO, ...forkTranslations['nb-NO'] } },
+  tr: { translation: { ...tr, ...forkTranslations.tr } },
 } as const
