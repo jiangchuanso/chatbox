@@ -123,6 +123,7 @@ function ProxyRow() {
 export function RouteComponent() {
   const { t } = useTranslation()
   const allowReportingAndTracking = useSettingsStore((s) => s.allowReportingAndTracking)
+  const disableChatboxCloud = useSettingsStore((s) => s.disableChatboxCloud)
   const setSettings = useSettingsStore((s) => s.setSettings)
 
   return (
@@ -132,6 +133,13 @@ export function RouteComponent() {
       </SettingsSection>
       <SettingsSection title={t('Diagnostics & privacy')}>
         <DiagnosticLogsRow />
+        <SettingSwitchRow
+          settingId="disable-chatbox-cloud"
+          label={t('Disable Chatbox Cloud')}
+          description={t('Disable Chatbox Cloud Description')}
+          checked={!!disableChatboxCloud}
+          onChange={(checked) => setSettings({ disableChatboxCloud: checked })}
+        />
         <SettingSwitchRow
           settingId="error-reporting"
           label={t('Error Reporting')}

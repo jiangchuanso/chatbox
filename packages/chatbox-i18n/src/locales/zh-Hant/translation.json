@@ -1325,6 +1325,8 @@
   "Network error. Check your connection and try again.": "網路錯誤，請檢查網路連線後重試。",
   "Network error. Retrying in {{seconds}}s ({{attempt}}/{{maxAttempts}})": "網路連線失敗，{{seconds}} 秒後重試（第 {{attempt}}/{{maxAttempts}} 次）",
   "Network Proxy": "網路代理",
+  "Disable Chatbox Cloud": "停用 Chatbox 雲端服務",
+  "Disable Chatbox Cloud Description": "關閉所有對 Chatbox 雲端（api.chatboxai.app）的存取。僅在完全離線、或僅使用自託管/本地模型的內網環境中開啟。",
   "network proxy error tips": "由於您設定的代理伺服器位址為 {{proxy}}，請驗證代理伺服器是否正常運作，或考慮從設定中移除代理伺服器位址。",
   "Network, diagnostics and privacy.": "網路、診斷與隱私。",
   "New": "新增",
