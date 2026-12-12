@@ -100,10 +100,12 @@ linux:
     - deb
   category: Development
   artifactName: ${productName}-${version}-${arch}.${ext}
-  # 图标显式指定文件，不走 buildResources 目录探测：探测不到时 electron-builder 会静默
-  # 退回 Electron 自带图标，deb 里就没有应用图标（麒麟开始菜单显示空白/通用图标）。
-  # 源文件是 1024x1024，electron-builder 会据此生成 16~512 各尺寸装进 hicolor 主题。
-  icon: assets/icon.png
+  # 显式指向分尺寸图标目录（仓库已带 16/24/32/48/64/96/128/256/512/1024）。
+  # electron-builder 对单张 PNG 只会按原尺寸装进一个 hicolor 目录，不会自动缩放；
+  # 麒麟 V10 的面板/开始菜单/任务栏按不同尺寸取图标，必须提供整套。
+  # 注意 1024x1024 不在 hicolor index.theme 的索引范围内（最大 512），会被 UKUI 忽略，
+  # 但作为 AppImage 图标源仍有用，故保留在目录里。
+  icon: assets/icons
   desktop:
     entry:
       # Linux 桌面靠 WM_CLASS 把「运行中的窗口」和 desktop 文件配对，配不上任务栏就显示通用图标。

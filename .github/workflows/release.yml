@@ -301,11 +301,21 @@ jobs:
             wm_class=$(grep -m1 '^StartupWMClass=' "$desktop" | cut -d= -f2- || true)
             exec_bin=$(grep -m1 '^Exec=' "$desktop" | cut -d= -f2- | awk '{print $1}' | tr -d '"' || true)
 
-            # Icon= 写的是图标名，包内 hicolor 主题下必须有同名 png，否则开始菜单显示空白/通用图标
+            # Icon= 写的是图标名，包内 hicolor 主题下必须有同名 png，否则开始菜单显示空白/通用图标。
+            # 麒麟 V10 面板/菜单/任务栏分别取不同尺寸，逐一校验整套是否齐全。
             icon_hits=$(find "$root/usr/share/icons/hicolor" -path "*/apps/$icon_name.png" 2>/dev/null | wc -l)
             if [ "$icon_hits" -eq 0 ]; then
               echo "::error::$name 的 Icon=$icon_name 在 /usr/share/icons/hicolor 下没有对应 png"
               find "$root/usr/share/icons" -type f 2>/dev/null | head -20 || true
+              exit 1
+            fi
+            missing_sizes=()
+            for size in 16 24 32 48 64 128 256 512; do
+              [ -f "$root/usr/share/icons/hicolor/${size}x${size}/apps/$icon_name.png" ] \
+                || missing_sizes+=("$size")
+            done
+            if [ "${#missing_sizes[@]}" -gt 0 ]; then
+              echo "::error::$name 的 Icon=$icon_name 缺少 hicolor 尺寸: ${missing_sizes[*]}（麒麟桌面需要整套）"
               exit 1
             fi
 
